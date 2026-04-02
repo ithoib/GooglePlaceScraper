@@ -139,6 +139,13 @@ while True:
 
     except Exception as e:
         print("❌ Error scraping:", e)
+        # update status query
+        cursor.execute("""
+            UPDATE query 
+            SET status = 2 
+            WHERE id = %s
+        """, (q_id,))
+        db.commit()
 
     time.sleep(3)  # anti block
 

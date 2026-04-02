@@ -434,6 +434,34 @@ def get_about():
         return {}
 
     return about_data
+
+
+def get_review_count(driver):
+    review_count = 0
+    text = None
+
+    # cara 1: aria-label
+    elements = driver.find_elements(By.CSS_SELECTOR, 'span[aria-label*="review"]')
+    if elements:
+        text = elements[0].get_attribute("aria-label")
+
+    # cara 2: fallback "(486)"
+    if not text:
+        elements = driver.find_elements(By.XPATH, '//span[contains(text(),"(") and contains(text(),")")]')
+        if elements:
+            text = elements[0].text
+
+    # parsing angka
+    if text:
+        match = re.search(r'[\d,.]+', text)
+        if match:
+            num = match.group().replace(",", "").replace(".", "")
+            try:
+                review_count = int(num)
+            except:
+                review_count = 0
+
+    return review_count
 # =========================
 # MAIN LOOP
 # =========================
@@ -496,11 +524,7 @@ while True:
                 if match:
                     rating = match.group(1)
 
-            review_count = int(
-                driver.find_element(By.CSS_SELECTOR, 'span[aria-label*="reviews"]')
-                .get_attribute("aria-label")
-                .split()[0]
-            )
+            review_count = get_review_count(driver)
 
             lat, lng = extract_lat_long(driver.current_url)
 
